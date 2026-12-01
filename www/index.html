@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#09090b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Push Up" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>Push Up</title>
+  <style>
+    :root {
+      --bg: #09090b;
+      --bg-elevated: #111115;
+      --surface: rgba(20, 20, 25, 0.92);
+      --surface-solid: #141419;
+      --surface-2: #1d1d24;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-crimson: rgba(239, 68, 68, 0.28);
+      --text: #fafafa;
+      --text-muted: #a1a1aa;
+      --crimson: #ef4444;
+      --crimson-bright: #ff2e2e;
+      --crimson-deep: #991b1b;
+      --crimson-glow: rgba(239, 68, 68, 0.34);
+      --gold: #f59e0b;
+      --gold-glow: rgba(245, 158, 11, 0.28);
+      --success: #22c55e;
+      --danger: #f43f5e;
+      --radius: 22px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 50% -8%, rgba(220, 38, 38, 0.24), transparent 52%),
+        radial-gradient(circle at 90% 18%, rgba(153, 27, 27, 0.14), transparent 40%);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      justify-content: center;
+      padding: env(safe-area-inset-top, 16px) 16px calc(env(safe-area-inset-bottom, 20px) + 88px);
+    }
+
+    .app {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 8px;
+    }
+
+    .brand h1 {
+      font-size: 21px;
+      font-weight: 900;
+      letter-spacing: -0.4px;
+      text-transform: uppercase;
+    }
+
+    .brand span {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: block;
+      margin-top: 1px;
+    }
+
+    .streak-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(145deg, rgba(28, 28, 34, 0.95), rgba(17, 17, 21, 0.95));
+      border: 1px solid var(--border-crimson);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #fca5a5;
+      white-space: nowrap;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    }
+
+    .view {
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .view.active {
+      display: flex;
+    }
+
+    .card {
+      background: linear-gradient(165deg, rgba(24, 24, 30, 0.96), rgba(13, 13, 17, 0.98));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 16px;
+      right: 16px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(239, 68, 68, 0.45), transparent);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.9px;
+      color: var(--text-muted);
+    }
+
+    .goal-btn {
+      background: rgba(239, 68, 68, 0.12);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.36);
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .goal-btn:active {
+      transform: scale(0.96);
+      background: rgba(239, 68, 68, 0.24);
+    }
+
+    .ring-wrap {
+      position: relative;
+      width: 210px;
+      height: 210px;
+      margin: 6px auto 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 0 18px rgba(239, 68, 68, 0.16));
+    }
+
+    .ring-wrap svg {
+      transform: rotate(-90deg);
+      width: 210px;
+      height: 210px;
+    }
+
+    .ring-bg {
+      fill: none;
+      stroke: #222229;
+      stroke-width: 15;
+    }
+
+    .ring-fg {
+      fill: none;
+      stroke: url(#crimsonGrad);
+      stroke-width: 15;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .ring-fg.complete {
+      stroke: url(#goldGrad);
+    }
+
+    .ring-center {
+      position: absolute;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .ring-count {
+      font-size: 46px;
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -1.8px;
+      color: #ffffff;
+    }
+
+    .ring-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 6px;
+      font-weight: 500;
+    }
+
+    .ring-pct {
+      margin-top: 7px;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(239, 68, 68, 0.18);
+      color: #ff6b6b;
+      border: 1px solid rgba(239, 68, 68, 0.32);
+    }
+
+    .ring-pct.complete {
+      background: rgba(245, 158, 11, 0.18);
+      color: var(--gold);
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      text-align: center;
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+    }
+
+    .stat-val {
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .stat-val.pr-highlight {
+      color: var(--gold);
+    }
+
+    .stat-lbl {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .quick-btn {
+      background: linear-gradient(180deg, #22222a, #17171d);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      color: var(--text);
+      padding: 14px 0;
+      border-radius: 14px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .quick-btn:hover {
+      border-color: rgba(239, 68, 68, 0.45);
+    }
+
+    .quick-btn:active {
+      transform: scale(0.94);
+      background: linear-gradient(135deg, var(--crimson-bright), var(--crimson-deep));
+      border-color: var(--crimson);
+      color: #fff;
+    }
+
+    .custom-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .custom-input {
+      flex: 1;
+      background: #0b0b0e;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      padding: 13px 14px;
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .custom-input:focus {
+      border-color: var(--crimson);
+      box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.2);
+    }
+
+    .add-btn {
+      background: linear-gradient(135deg, #ef4444, #b91c1c);
+      color: #fff;
+      border: 1px solid rgba(255, 110, 110, 0.35);
+      border-radius: 14px;
+      padding: 0 22px;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      cursor: pointer;
+      box-shadow: 0 6px 18px var(--crimson-glow);
+    }
+
+    .add-btn:active {
+      transform: scale(0.96);
+    }
+
+    .undo-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .undo-btn:hover {
+      color: #fca5a5;
+    }
+
+    .log-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 240px;
+      overflow-y: auto;
+    }
+
+    .log-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #0d0d11;
+      padding: 11px 14px;
+      border-radius: 13px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .log-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .log-badge {
+      background: rgba(239, 68, 68, 0.15);
+      color: #ff6b6b;
+      border: 1px solid rgba(239, 68, 68, 0.28);
+      font-weight: 800;
+      font-size: 14px;
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+
+    .log-badge.pr-badge {
+      background: rgba(245, 158, 11, 0.18);
+      color: var(--gold);
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+
+    .log-time {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .del-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 18px;
+      cursor: pointer;
+      padding: 2px 6px;
+    }
+
+    .del-btn:active {
+      color: var(--danger);
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 13px;
+      padding: 18px 0;
+    }
+
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .summary-box {
+      background: linear-gradient(165deg, rgba(24, 24, 30, 0.96), rgba(13, 13, 17, 0.98));
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px 10px;
+      text-align: center;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4);
+    }
+
+    .summary-box .num {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--text);
+    }
+
+    .summary-box .num.gold {
+      color: var(--gold);
+    }
+
+    .summary-box .lbl {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .graph-wrap {
+      background: #0b0b0e;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 12px;
+    }
+
+    .graph-wrap svg {
+      width: 100%;
+      height: 170px;
+      display: block;
+    }
+
+    .day-detail-box {
+      background: #0d0d11;
+      border: 1px solid rgba(239, 68, 68, 0.22);
+      border-radius: 14px;
+      padding: 14px;
+      margin-top: 12px;
+    }
+
+    .day-detail-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .day-detail-date {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .day-detail-stat {
+      font-size: 14px;
+      font-weight: 800;
+      color: #ff6b6b;
+    }
+
+    .day-detail-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(9, 9, 11, 0.94);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid rgba(239, 68, 68, 0.22);
+      display: flex;
+      justify-content: center;
+      padding: 8px 16px calc(env(safe-area-inset-bottom, 8px) + 6px);
+      z-index: 40;
+    }
+
+    .nav-inner {
+      width: 100%;
+      max-width: 440px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      padding: 8px 12px;
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.35);
+      color: #ff6b6b;
+    }
+
+    .nav-icon {
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 4, 6, 0.82);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: #141419;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      border-radius: 22px;
+      padding: 22px;
+      width: 100%;
+      max-width: 360px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal h2 {
+      font-size: 18px;
+      margin-bottom: 6px;
+    }
+
+    .modal p {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .preset-btn {
+      background: #0b0b0e;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--text);
+      padding: 10px 0;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .preset-btn.active {
+      border-color: var(--crimson);
+      background: rgba(239, 68, 68, 0.2);
+      color: #ff6b6b;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .btn-secondary {
+      flex: 1;
+      background: var(--surface-2);
+      color: var(--text);
+      border: none;
+      padding: 12px;
+      border-radius: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      flex: 1;
+      background: linear-gradient(135deg, #ef4444, #b91c1c);
+      color: #fff;
+      border: none;
+      padding: 12px;
+      border-radius: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    #confetti {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 100;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti"></canvas>
+
+  <div class="app">
+    <header>
+      <div class="brand">
+        <h1>Push Up</h1>
+        <span id="todayDate">Today</span>
+      </div>
+      <div class="streak-pill" title="Consecutive days hitting your goal">
+        <span>🔥</span>
+        <span id="streakCount">0 day streak</span>
+      </div>
+    </header>
+
+    <main id="homeView" class="view active">
+      <section class="card">
+        <div class="card-top">
+          <span class="card-title">Daily Progress</span>
+          <button class="goal-btn" id="openGoalModal">Goal: <span id="goalLabel">100</span></button>
+        </div>
+
+        <div class="ring-wrap">
+          <svg viewBox="0 0 210 210">
+            <defs>
+              <linearGradient id="crimsonGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ff3b3b" />
+                <stop offset="60%" stop-color="#ef4444" />
+                <stop offset="100%" stop-color="#991b1b" />
+              </linearGradient>
+              <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#fbbf24" />
+                <stop offset="100%" stop-color="#d97706" />
+              </linearGradient>
+            </defs>
+            <circle class="ring-bg" cx="105" cy="105" r="88"></circle>
+            <circle class="ring-fg" id="ringFg" cx="105" cy="105" r="88"
+                    stroke-dasharray="552.92" stroke-dashoffset="552.92"></circle>
+          </svg>
+          <div class="ring-center">
+            <div class="ring-count" id="totalCount">0</div>
+            <div class="ring-sub">of <span id="ringGoal">100</span> push-ups</div>
+            <div class="ring-pct" id="pctBadge">0%</div>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div>
+            <div class="stat-val" id="remainingVal">100</div>
+            <div class="stat-lbl">Remaining</div>
+          </div>
+          <div>
+            <div class="stat-val" id="setsVal">0</div>
+            <div class="stat-lbl">Sets</div>
+          </div>
+          <div>
+            <div class="stat-val" id="avgVal">0</div>
+            <div class="stat-lbl">Avg / Set</div>
+          </div>
+          <div>
+            <div class="stat-val pr-highlight" id="bestSetVal">0</div>
+            <div class="stat-lbl">Best Set 🏆</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-top">
+          <span class="card-title">Log Session</span>
+        </div>
+        <div class="quick-grid">
+          <button class="quick-btn" data-add="40">+40</button>
+          <button class="quick-btn" data-add="50">+50</button>
+          <button class="quick-btn" data-add="60">+60</button>
+          <button class="quick-btn" data-add="70">+70</button>
+          <button class="quick-btn" data-add="80">+80</button>
+        </div>
+        <form class="custom-row" id="customForm">
+          <input class="custom-input" id="customInput" type="number" min="1" max="1000" inputmode="numeric" placeholder="Custom reps..." />
+          <button class="add-btn" type="submit">Add</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <div class="card-top">
+          <span class="card-title">Today's Sessions</span>
+          <button class="undo-btn" id="undoBtn">Undo last</button>
+        </div>
+        <div class="log-list" id="logList"></div>
+      </section>
+    </main>
+
+    <section id="historyView" class="view">
+      <div class="summary-strip">
+        <div class="summary-box">
+          <div class="num" id="allTimeTotal">0</div>
+          <div class="lbl">All-Time Total</div>
+        </div>
+        <div class="summary-box">
+          <div class="num gold" id="historyBestSet">0</div>
+          <div class="lbl">Record Set 🏆</div>
+        </div>
+        <div class="summary-box">
+          <div class="num" id="activeDaysCount">0</div>
+          <div class="lbl">Active Days</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-top">
+          <span class="card-title">Progress Graph (Last 14 Days)</span>
+          <span style="font-size:11px;color:var(--text-muted);">Tap a point to zoom</span>
+        </div>
+
+        <div class="graph-wrap">
+          <svg id="historyGraph" viewBox="0 0 360 170"></svg>
+        </div>
+
+        <div class="day-detail-box" id="dayDetailBox">
+          <div class="day-detail-top">
+            <span class="day-detail-date" id="detailDateLabel">Select a date</span>
+            <span class="day-detail-stat" id="detailTotalLabel">0 push-ups</span>
+          </div>
+          <div class="day-detail-sub" id="detailSubLabel">Tap any point on the graph to zoom into that date.</div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <nav class="bottom-nav">
+    <div class="nav-inner">
+      <button class="nav-btn active" id="tabHomeBtn" data-tab="home">
+        <span class="nav-icon">💪</span>
+        <span>Today</span>
+      </button>
+      <button class="nav-btn" id="tabHistoryBtn" data-tab="history">
+        <span class="nav-icon">📈</span>
+        <span>History</span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="modal-backdrop" id="goalModal">
+    <div class="modal">
+      <h2>Set Daily Goal</h2>
+      <p>Choose a preset or enter your custom target.</p>
+      <div class="preset-grid">
+        <button type="button" class="preset-btn" data-preset="50">50</button>
+        <button type="button" class="preset-btn" data-preset="100">100</button>
+        <button type="button" class="preset-btn" data-preset="150">150</button>
+        <button type="button" class="preset-btn" data-preset="200">200</button>
+      </div>
+      <input class="custom-input" id="goalInput" type="number" min="1" max="5000" inputmode="numeric" style="width:100%;" placeholder="Custom daily goal" />
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="cancelGoal">Cancel</button>
+        <button type="button" class="btn-primary" id="saveGoal">Save Goal</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    const STORAGE_KEY = 'pushup_pro_local_v1';
+    const CIRCUMFERENCE = 2 * Math.PI * 88;
+
+    function getLocalDateKey(date = new Date()) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function loadState() {
+      const today = getLocalDateKey();
+      const defaultState = {
+        goal: 100,
+        activeDate: today,
+        sessions: [],
+        history: {},
+        maxSingleSet: 0
+      };
+
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState;
+        const parsed = JSON.parse(raw);
+        const merged = { ...defaultState, ...parsed };
+        let best = merged.maxSingleSet || 0;
+        (merged.sessions || []).forEach(s => {
+          if (s.reps > best) best = s.reps;
+        });
+        Object.values(merged.history || {}).forEach(h => {
+          if (h && h.bestSet && h.bestSet > best) best = h.bestSet;
+        });
+        merged.maxSingleSet = best;
+        return merged;
+      } catch {
+        return defaultState;
+      }
+    }
+
+    let state = loadState();
+    let celebratedToday = false;
+    let selectedHistoryDate = getLocalDateKey(new Date());
+
+    function recalculateMaxSingleSet() {
+      let best = 0;
+      Object.entries(state.history).forEach(([dateKey, entry]) => {
+        if (dateKey !== state.activeDate && entry && entry.bestSet > best) {
+          best = entry.bestSet;
+        }
+      });
+      state.sessions.forEach(s => {
+        if (s.reps > best) best = s.reps;
+      });
+      state.maxSingleSet = best;
+    }
+
+    function saveState() {
+      recalculateMaxSingleSet();
+      const todayTotal = state.sessions.reduce((sum, s) => sum + s.reps, 0);
+      const todayBest = state.sessions.reduce((max, s) => Math.max(max, s.reps), 0);
+      state.history[state.activeDate] = {
+        total: todayTotal,
+        goal: state.goal,
+        bestSet: todayBest,
+        sets: state.sessions.length
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function checkDateRollover() {
+      const today = getLocalDateKey();
+      if (state.activeDate !== today) {
+        const prevTotal = state.sessions.reduce((sum, s) => sum + s.reps, 0);
+        const prevBest = state.sessions.reduce((max, s) => Math.max(max, s.reps), 0);
+        if (prevTotal > 0 || !state.history[state.activeDate]) {
+          state.history[state.activeDate] = {
+            total: prevTotal,
+            goal: state.goal,
+            bestSet: prevBest,
+            sets: state.sessions.length
+          };
+        }
+        state.activeDate = today;
+        state.sessions = [];
+        celebratedToday = false;
+        selectedHistoryDate = today;
+        saveState();
+      }
+    }
+
+    function calculateStreak() {
+      let streak = 0;
+      const d = new Date();
+      const todayTotal = state.sessions.reduce((s, x) => s + x.reps, 0);
+
+      if (todayTotal >= state.goal) {
+        streak++;
+      }
+
+      d.setDate(d.getDate() - 1);
+      while (true) {
+        const key = getLocalDateKey(d);
+        const entry = state.history[key];
+        if (entry && entry.total >= (entry.goal || state.goal)) {
+          streak++;
+          d.setDate(d.getDate() - 1);
+        } else {
+          break;
+        }
+      }
+      return streak;
+    }
+
+    function triggerConfetti() {
+      const canvas = document.getElementById('confetti');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ['#ef4444', '#ff2e2e', '#22c55e', '#f59e0b', '#fafafa'];
+      const pieces = Array.from({ length: 75 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * 120,
+        w: 6 + Math.random() * 6,
+        h: 8 + Math.random() * 8,
+        vy: 3 + Math.random() * 4,
+        vx: -2 + Math.random() * 4,
+        rot: Math.random() * 360,
+        vrot: -6 + Math.random() * 12,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      }));
+
+      let frames = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vrot;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        frames++;
+        if (frames < 110) {
+          requestAnimationFrame(draw);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      draw();
+    }
+
+    function renderHome() {
+      const now = new Date();
+      document.getElementById('todayDate').textContent = now.toLocaleDateString(undefined, {
+        weekday: 'short', month: 'short', day: 'numeric'
+      });
+
+      const total = state.sessions.reduce((sum, s) => sum + s.reps, 0);
+      const goal = state.goal;
+      const pct = goal > 0 ? Math.round((total / goal) * 100) : 0;
+      const clampedRatio = Math.min(1, goal > 0 ? total / goal : 0);
+
+      document.getElementById('goalLabel').textContent = goal;
+      document.getElementById('ringGoal').textContent = goal;
+      document.getElementById('totalCount').textContent = total;
+      document.getElementById('pctBadge').textContent = `${pct}%`;
+
+      const ringFg = document.getElementById('ringFg');
+      const pctBadge = document.getElementById('pctBadge');
+      ringFg.style.strokeDashoffset = CIRCUMFERENCE * (1 - clampedRatio);
+
+      if (total >= goal) {
+        ringFg.classList.add('complete');
+        pctBadge.classList.add('complete');
+      } else {
+        ringFg.classList.remove('complete');
+        pctBadge.classList.remove('complete');
+      }
+
+      document.getElementById('remainingVal').textContent = Math.max(0, goal - total);
+      document.getElementById('setsVal').textContent = state.sessions.length;
+      document.getElementById('avgVal').textContent = state.sessions.length
+        ? Math.round(total / state.sessions.length)
+        : 0;
+      document.getElementById('bestSetVal').textContent = state.maxSingleSet;
+
+      const streak = calculateStreak();
+      document.getElementById('streakCount').textContent = `${streak} day streak`;
+
+      const logList = document.getElementById('logList');
+      if (state.sessions.length === 0) {
+        logList.innerHTML = '<div class="empty-state">No sets logged yet today.</div>';
+      } else {
+        logList.innerHTML = [...state.sessions].reverse().map(s => {
+          const isRecord = state.maxSingleSet > 0 && s.reps === state.maxSingleSet;
+          return `
+            <div class="log-item">
+              <div class="log-left">
+                <span class="log-badge ${isRecord ? 'pr-badge' : ''}">+${s.reps}${isRecord ? ' 🏆' : ''}</span>
+                <span class="log-time">${s.time}</span>
+              </div>
+              <button class="del-btn" data-del="${s.id}" aria-label="Delete set">&times;</button>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function renderHistory() {
+      let allTimeTotal = 0;
+      let activeDays = 0;
+      const todayKey = state.activeDate;
+      const todayTotal = state.sessions.reduce((sum, s) => sum + s.reps, 0);
+
+      const combined = { ...state.history };
+      combined[todayKey] = {
+        total: todayTotal,
+        goal: state.goal,
+        bestSet: state.sessions.reduce((m, s) => Math.max(m, s.reps), 0),
+        sets: state.sessions.length
+      };
+
+      Object.values(combined).forEach(entry => {
+        if (entry && entry.total > 0) {
+          allTimeTotal += entry.total;
+          activeDays++;
+        }
+      });
+
+      document.getElementById('allTimeTotal').textContent = allTimeTotal.toLocaleString();
+      document.getElementById('historyBestSet').textContent = state.maxSingleSet;
+      document.getElementById('activeDaysCount').textContent = activeDays;
+
+      const points = [];
+      for (let i = 13; i >= 0; i--) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        const key = getLocalDateKey(d);
+        const entry = combined[key] || { total: 0, goal: state.goal, bestSet: 0, sets: 0 };
+        points.push({
+          key,
+          label: d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }),
+          total: entry.total || 0,
+          goal: entry.goal || state.goal,
+          bestSet: entry.bestSet || 0,
+          sets: entry.sets || 0
+        });
+      }
+
+      const svg = document.getElementById('historyGraph');
+      const maxVal = Math.max(state.goal, ...points.map(p => p.total), 10);
+      const padLeft = 34;
+      const padRight = 14;
+      const padTop = 16;
+      const padBottom = 26;
+      const plotW = 360 - padLeft - padRight;
+      const plotH = 170 - padTop - padBottom;
+
+      const coords = points.map((p, idx) => {
+        const x = padLeft + (idx / Math.max(1, points.length - 1)) * plotW;
+        const y = padTop + plotH - (p.total / maxVal) * plotH;
+        return { ...p, x, y };
+      });
+
+      const linePath = coords.map((c, i) => `${i === 0 ? 'M' : 'L'} ${c.x.toFixed(1)} ${c.y.toFixed(1)}`).join(' ');
+      const areaPath = `${linePath} L ${coords[coords.length - 1].x.toFixed(1)} ${(padTop + plotH).toFixed(1)} L ${coords[0].x.toFixed(1)} ${(padTop + plotH).toFixed(1)} Z`;
+
+      let svgContent = `
+        <defs>
+          <linearGradient id="areaCrimson" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#ef4444" stop-opacity="0.34" />
+            <stop offset="100%" stop-color="#ef4444" stop-opacity="0.01" />
+          </linearGradient>
+        </defs>
+        <line x1="${padLeft}" y1="${padTop + plotH}" x2="${360 - padRight}" y2="${padTop + plotH}" stroke="rgba(255,255,255,0.14)" stroke-width="1" />
+        <line x1="${padLeft}" y1="${padTop}" x2="${360 - padRight}" y2="${padTop}" stroke="rgba(255,255,255,0.08)" stroke-dasharray="3,3" stroke-width="1" />
+        <text x="${padLeft - 6}" y="${padTop + 4}" fill="#a1a1aa" font-size="9.5" text-anchor="end">${maxVal}</text>
+        <text x="${padLeft - 6}" y="${padTop + plotH}" fill="#a1a1aa" font-size="9.5" text-anchor="end">0</text>
+        <path d="${areaPath}" fill="url(#areaCrimson)" />
+        <path d="${linePath}" fill="none" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+      `;
+
+      coords.forEach((c, idx) => {
+        const isSelected = c.key === selectedHistoryDate;
+        const showXLabel = idx === 0 || idx === 6 || idx === 13;
+        if (showXLabel) {
+          svgContent += `<text x="${c.x.toFixed(1)}" y="${162}" fill="#a1a1aa" font-size="9.5" text-anchor="middle">${c.label}</text>`;
+        }
+        svgContent += `
+          <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${isSelected ? 6.5 : 4}"
+                  fill="${isSelected ? '#f59e0b' : (c.total >= c.goal && c.total > 0 ? '#22c55e' : '#ff6b6b')}"
+                  stroke="#09090b" stroke-width="1.5" style="cursor:pointer;" data-date="${c.key}" />
+        `;
+      });
+
+      svg.innerHTML = svgContent;
+      svg.querySelectorAll('circle[data-date]').forEach(dot => {
+        dot.addEventListener('click', () => {
+          selectedHistoryDate = dot.dataset.date;
+          renderHistory();
+        });
+      });
+
+      const [sy, sm, sd] = selectedHistoryDate.split('-').map(Number);
+      const selDateObj = new Date(sy, sm - 1, sd);
+      document.getElementById('detailDateLabel').textContent = selDateObj.toLocaleDateString(undefined, {
+        weekday: 'long', month: 'short', day: 'numeric', year: 'numeric'
+      });
+
+      const selEntry = combined[selectedHistoryDate];
+      if (selEntry && selEntry.total > 0) {
+        const goalText = selEntry.goal ? `Goal: ${selEntry.goal}` : '';
+        const bestText = selEntry.bestSet ? ` • Best set: ${selEntry.bestSet}` : '';
+        const setsText = selEntry.sets ? ` • ${selEntry.sets} sets` : '';
+        document.getElementById('detailTotalLabel').textContent = `${selEntry.total} push-ups`;
+        document.getElementById('detailSubLabel').textContent = `${goalText}${setsText}${bestText}`;
+      } else {
+        document.getElementById('detailTotalLabel').textContent = '0 push-ups';
+        document.getElementById('detailSubLabel').textContent = 'No push-ups logged on this date.';
+      }
+    }
+
+    function render() {
+      checkDateRollover();
+      renderHome();
+      renderHistory();
+    }
+
+    function addPushups(reps) {
+      const val = parseInt(reps, 10);
+      if (!val || val <= 0) return;
+
+      checkDateRollover();
+      const prevTotal = state.sessions.reduce((sum, s) => sum + s.reps, 0);
+
+      const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      state.sessions.push({
+        id: Date.now() + Math.random(),
+        reps: val,
+        time: timeStr
+      });
+
+      const newTotal = prevTotal + val;
+      if (prevTotal < state.goal && newTotal >= state.goal && !celebratedToday) {
+        celebratedToday = true;
+        triggerConfetti();
+      }
+
+      saveState();
+      render();
+    }
+
+    function switchTab(tab) {
+      const isHome = tab === 'home';
+      document.getElementById('homeView').classList.toggle('active', isHome);
+      document.getElementById('historyView').classList.toggle('active', !isHome);
+      document.getElementById('tabHomeBtn').classList.toggle('active', isHome);
+      document.getElementById('tabHistoryBtn').classList.toggle('active', !isHome);
+      if (!isHome) renderHistory();
+    }
+
+    document.getElementById('tabHomeBtn').addEventListener('click', () => switchTab('home'));
+    document.getElementById('tabHistoryBtn').addEventListener('click', () => switchTab('history'));
+
+    document.querySelectorAll('.quick-btn').forEach(btn => {
+      btn.addEventListener('click', () => addPushups(btn.dataset.add));
+    });
+
+    document.getElementById('customForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('customInput');
+      addPushups(input.value);
+      input.value = '';
+      input.blur();
+    });
+
+    document.getElementById('undoBtn').addEventListener('click', () => {
+      if (state.sessions.length === 0) return;
+      state.sessions.pop();
+      saveState();
+      render();
+    });
+
+    document.getElementById('logList').addEventListener('click', (e) => {
+      const delId = e.target.dataset.del;
+      if (!delId) return;
+      state.sessions = state.sessions.filter(s => String(s.id) !== String(delId));
+      saveState();
+      render();
+    });
+
+    const goalModal = document.getElementById('goalModal');
+    const goalInput = document.getElementById('goalInput');
+
+    document.getElementById('openGoalModal').addEventListener('click', () => {
+      goalInput.value = state.goal;
+      document.querySelectorAll('.preset-btn').forEach(b => {
+        b.classList.toggle('active', Number(b.dataset.preset) === state.goal);
+      });
+      goalModal.classList.add('open');
+    });
+
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        goalInput.value = btn.dataset.preset;
+        document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      });
+    });
+
+    document.getElementById('cancelGoal').addEventListener('click', () => {
+      goalModal.classList.remove('open');
+    });
+
+    document.getElementById('saveGoal').addEventListener('click', () => {
+      const newGoal = parseInt(goalInput.value, 10);
+      if (newGoal && newGoal > 0) {
+        state.goal = newGoal;
+        saveState();
+        render();
+      }
+      goalModal.classList.remove('open');
+    });
+
+    setInterval(render, 30000);
+    render();
+  </script>
+</body>
+</html>

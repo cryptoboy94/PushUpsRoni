@@ -1,0 +1,12 @@
+{
+  "name": "Push Up",
+  "short_name": "Push Up",
+  "description": "Track your daily push-up goals, log sets throughout the day, beat your best set, and inspect your progress graph.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#09090b",
+  "theme_color": "#09090b",
+  "icons": []
+}
